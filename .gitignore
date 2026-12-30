@@ -1,0 +1,96 @@
+# Local secrets and signing keys
+.env
+.env.*
+!.env.example
+!.env.sample
+!.env.template
+.aws/
+*.pem
+*.key
+*.jks
+*.keystore
+key.properties
+
+# Python and notebooks
+.venv/
+.venv-*/
+venv/
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+htmlcov/
+*.egg-info/
+
+# Local dependencies and build outputs
+node_modules/
+.dart_tool/
+.flutter-plugins-dependencies
+.gradle/
+local.properties
+build/
+dist/
+*.[aA][pP][kK]
+*.[aA][aA][bB]
+
+# Editors, operating systems, and temporary files
+.idea/
+.vscode/
+.claude/settings.local.json
+.DS_Store
+Thumbs.db
+Desktop.ini
+*~
+~$*
+*.swp
+*.log
+*.tmp
+
+# LaTeX auxiliary files
+*.aux
+*.bbl
+*.blg
+*.fdb_latexmk
+*.fls
+*.synctex.gz
+*.xdv
+
+# Binary model exports and weights
+*.keras
+*.h5
+*.pt
+*.pth
+*.pte
+*.ckpt
+*.safetensors
+*.onnx
+*.onnx.data
+*.tflite
+
+# Separate repository and local administrative records
+/nckh2/
+/Hồ sơ/
+
+# Raw datasets and local recordings, with dataset notes kept available
+/Dataset/*
+!/Dataset/Dataset_Flood_2809/
+/Dataset/Dataset_Flood_2809/*
+!/Dataset/Dataset_Flood_2809/Dataset_Flood/
+/Dataset/Dataset_Flood_2809/Dataset_Flood/*
+!/Dataset/Dataset_Flood_2809/Dataset_Flood/README.md
+!/Dataset/TEXT/
+/Dataset/TEXT/*
+!/Dataset/TEXT/HUMAN_REVIEWER_GUIDE.md
+/img/**/*.mp4
+
+# Weak-network runs, keeping the scaffold directories
+/thuc_nghiem_nq/experiment_weak_network/checkpoints/*
+!/thuc_nghiem_nq/experiment_weak_network/checkpoints/.gitkeep
+/thuc_nghiem_nq/experiment_weak_network/logs/*
+!/thuc_nghiem_nq/experiment_weak_network/logs/.gitkeep
+/thuc_nghiem_nq/experiment_weak_network/results/*
+!/thuc_nghiem_nq/experiment_weak_network/results/.gitkeep
