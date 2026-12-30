@@ -1,0 +1,525 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Demo gửi bài cứu hộ - Edge AI</title>
+  <style>
+    :root{
+      --bg:#f4f5f7;
+      --card:#ffffff;
+      --text:#273142;
+      --muted:#7c8493;
+      --line:#e6e8ec;
+      --accent:#b4232f;
+      --accent-soft:#fff1f2;
+      --accent-btn:#efa3a5;
+      --chip:#f7f7f9;
+      --shadow:0 8px 28px rgba(25,30,42,.08);
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      background:linear-gradient(180deg,#efefef 0,#f7f7f8 28%,#f2f3f5 100%);
+      color:var(--text);
+      font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+      min-height:100vh;
+    }
+    .phone{
+      width:min(430px,100%);
+      margin:0 auto;
+      min-height:100vh;
+      background:#fff;
+      box-shadow:0 0 0 1px rgba(0,0,0,.03), 0 22px 60px rgba(0,0,0,.10);
+    }
+    .statusbar{
+      height:44px;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      padding:0 24px;
+      background:#efefef;
+      font-size:14px;
+      font-weight:700;
+      color:#111827;
+    }
+    .status-right{display:flex;gap:8px;align-items:center;font-size:12px}
+    .topbar{
+      height:88px;
+      display:flex;
+      align-items:center;
+      gap:16px;
+      padding:0 24px;
+      border-bottom:1px solid var(--line);
+      position:sticky;
+      top:0;
+      background:rgba(255,255,255,.96);
+      backdrop-filter:blur(8px);
+      z-index:5;
+    }
+    .close{
+      font-size:42px;
+      line-height:1;
+      font-weight:300;
+      color:#212936;
+      transform:rotate(45deg);
+      width:34px;
+      text-align:center;
+    }
+    .title{
+      flex:1;
+      font-size:23px;
+      font-weight:800;
+      letter-spacing:-.4px;
+    }
+    .send{
+      border:0;
+      background:var(--accent-btn);
+      color:white;
+      font-weight:800;
+      font-size:18px;
+      border-radius:28px;
+      padding:16px 24px;
+      cursor:pointer;
+      transition:.2s;
+    }
+    .send:hover{filter:brightness(.97);transform:translateY(-1px)}
+    .content{padding:20px 16px 42px}
+    .location{
+      display:flex;
+      gap:12px;
+      align-items:center;
+      border:1.5px solid #f4b8bc;
+      background:#fff6f6;
+      border-radius:18px;
+      padding:16px 18px;
+      color:var(--accent);
+      font-weight:800;
+      margin:0 0 26px;
+    }
+    .location .auto{margin-left:auto;color:#d26d73;font-weight:700}
+    .pin{font-size:24px}
+    .section{
+      margin:26px 0 12px;
+      font-size:15px;
+      letter-spacing:1.8px;
+      font-weight:900;
+      color:#6b7280;
+      text-transform:uppercase;
+    }
+    .counter-card{
+      display:flex;
+      align-items:center;
+      gap:14px;
+      border:1px solid var(--line);
+      border-radius:20px;
+      padding:14px 14px 14px 18px;
+      margin-bottom:12px;
+      box-shadow:0 2px 0 rgba(0,0,0,.015);
+    }
+    .iconbox{
+      width:38px;height:38px;
+      display:grid;place-items:center;
+      color:var(--accent);
+      font-size:23px;
+      flex:0 0 auto;
+    }
+    .counter-label{
+      flex:1;
+      font-weight:800;
+      font-size:17px;
+      color:#3c4657;
+    }
+    .stepper{
+      display:flex;
+      align-items:center;
+      border:1px solid #d8dbe1;
+      border-radius:16px;
+      overflow:hidden;
+      height:52px;
+      min-width:154px;
+      background:#fff;
+    }
+    .stepper button{
+      width:48px;
+      height:100%;
+      border:0;
+      background:#fff;
+      font-size:28px;
+      color:#656b75;
+      cursor:pointer;
+    }
+    .stepper span{
+      width:54px;
+      text-align:center;
+      font-size:20px;
+      font-weight:900;
+    }
+    .chips{
+      display:flex;
+      flex-wrap:wrap;
+      gap:10px;
+    }
+    .chip{
+      border:1px solid #e2e3e7;
+      background:var(--chip);
+      color:#3d4656;
+      border-radius:999px;
+      padding:12px 15px;
+      font-weight:800;
+      font-size:15px;
+      cursor:pointer;
+      display:flex;
+      align-items:center;
+      gap:8px;
+      user-select:none;
+      transition:.15s;
+    }
+    .chip.active{
+      background:#fff0f1;
+      border-color:#e79aa0;
+      color:#a61e2b;
+      box-shadow:0 0 0 2px rgba(180,35,47,.05);
+    }
+    .ei-card,.vi-card{
+      border:1px solid var(--line);
+      border-radius:20px;
+      padding:15px;
+      background:#fff;
+    }
+    .ei-head,.vi-head{
+      display:flex;
+      align-items:flex-start;
+      justify-content:space-between;
+      gap:12px;
+      margin-bottom:10px;
+    }
+    .metric-title{
+      font-size:16px;
+      font-weight:900;
+      color:#3c4657;
+    }
+    .metric-sub{
+      margin-top:4px;
+      color:var(--muted);
+      font-size:12.5px;
+      line-height:1.4;
+    }
+    .badge{
+      border-radius:999px;
+      padding:7px 10px;
+      font-size:12px;
+      font-weight:900;
+      color:#a61e2b;
+      background:#fff0f1;
+      white-space:nowrap;
+    }
+    .urgency-grid{
+      display:grid;
+      grid-template-columns:1fr;
+      gap:9px;
+      margin-top:10px;
+    }
+    .toggle-row{
+      display:flex;
+      gap:12px;
+      align-items:center;
+      border:1px solid #eceef1;
+      border-radius:14px;
+      padding:12px 13px;
+      background:#fafafa;
+      cursor:pointer;
+    }
+    .toggle-row input{width:18px;height:18px;accent-color:var(--accent)}
+    .toggle-row b{font-size:14px}
+    .toggle-row small{display:block;color:var(--muted);margin-top:2px}
+    textarea{
+      width:100%;
+      min-height:132px;
+      resize:vertical;
+      border:1px solid #dfe1e5;
+      border-radius:20px;
+      padding:16px;
+      outline:none;
+      font:inherit;
+      font-size:15px;
+      line-height:1.5;
+    }
+    textarea:focus{border-color:#d88b91;box-shadow:0 0 0 3px #fff0f1}
+    .charcount{text-align:right;color:#5f6671;font-size:13px;margin-top:6px}
+    .upload-row{display:flex;gap:10px;flex-wrap:wrap}
+    .upload-btn{
+      border:1px solid #d7d9de;
+      background:#fafafa;
+      border-radius:16px;
+      padding:13px 18px;
+      font-weight:800;
+      color:#364152;
+      cursor:pointer;
+      display:flex;gap:8px;align-items:center;
+    }
+    .preview{
+      display:none;
+      width:100%;
+      border-radius:16px;
+      margin-top:12px;
+      max-height:260px;
+      object-fit:cover;
+      border:1px solid var(--line);
+    }
+    .tips{
+      margin-top:22px;
+      border:1px solid #eeeeef;
+      border-radius:20px;
+      padding:18px;
+      background:#fdfdfd;
+    }
+    .tips h3{
+      margin:0 0 12px;
+      font-size:14px;
+      letter-spacing:1.5px;
+      color:#6f7785;
+    }
+    .tips ol{
+      margin:0;
+      padding-left:22px;
+      color:#596170;
+      line-height:1.8;
+      font-size:14px;
+    }
+    .payload{
+      margin-top:20px;
+      background:#10151d;
+      color:#dbe7ff;
+      border-radius:18px;
+      padding:16px;
+      display:none;
+      white-space:pre-wrap;
+      word-break:break-word;
+      font-family:ui-monospace,SFMono-Regular,Menlo,monospace;
+      font-size:12px;
+      line-height:1.5;
+    }
+    .note{
+      margin-top:8px;
+      color:#8a919d;
+      font-size:11px;
+      line-height:1.45;
+    }
+  </style>
+</head>
+<body>
+  <main class="phone">
+    <div class="statusbar">
+      <span>10:22</span>
+      <div class="status-right"><span>0.01 KB/s</span><span>▮▮▮</span><span>◉</span><span>🔋30</span></div>
+    </div>
+
+    <div class="topbar">
+      <div class="close">+</div>
+      <div class="title">Gửi bài cứu hộ</div>
+      <button class="send" id="sendBtn">Gửi ngay</button>
+    </div>
+
+    <div class="content">
+      <div class="location">
+        <span class="pin">📍</span>
+        <span>10.0405° N, 105.7606° E · TP. Hồ Chí Minh</span>
+        <span class="auto">Tự động</span>
+      </div>
+
+      <div class="section">Số lượng người cần cứu hộ</div>
+
+      <div class="counter-card">
+        <div class="iconbox">⚠️</div>
+        <div class="counter-label">Số người mắc kẹt</div>
+        <div class="stepper" data-counter="trapped">
+          <button type="button" data-op="-">−</button>
+          <span>0</span>
+          <button type="button" data-op="+">+</button>
+        </div>
+      </div>
+
+      <div class="counter-card">
+        <div class="iconbox">✚</div>
+        <div class="counter-label">Số người bị thương</div>
+        <div class="stepper" data-counter="injured">
+          <button type="button" data-op="-">−</button>
+          <span>0</span>
+          <button type="button" data-op="+">+</button>
+        </div>
+      </div>
+
+      <div class="section">Tình trạng khẩn cấp · E<sub>i</sub></div>
+      <div class="ei-card">
+        <div class="ei-head">
+          <div>
+            <div class="metric-title">Urgency evidence</div>
+            <div class="metric-sub">Các điều kiện này là đầu vào cho mô hình nhẹ trên Edge để ước lượng E<sub>i</sub>.</div>
+          </div>
+          <div class="badge" id="eBadge">Eᵢ demo: 0.00</div>
+        </div>
+
+        <div class="urgency-grid">
+          <label class="toggle-row">
+            <input type="checkbox" id="medical"/>
+            <span><b>Cần hỗ trợ y tế ngay</b><small>Có dấu hiệu cần chăm sóc/cấp cứu ngay.</small></span>
+          </label>
+          <label class="toggle-row">
+            <input type="checkbox" id="cannotMove"/>
+            <span><b>Có người không thể tự di chuyển</b><small>Không thể tự đi hoặc cần hỗ trợ di chuyển.</small></span>
+          </label>
+          <label class="toggle-row">
+            <input type="checkbox" id="isolated"/>
+            <span><b>Không thể tự sơ tán / đang bị cô lập</b><small>Không có lối thoát hoặc không thể tự rời khu vực.</small></span>
+          </label>
+        </div>
+        <div class="note">Giá trị Eᵢ trong demo chỉ để minh họa luồng dữ liệu UI; không phải công thức ưu tiên đã được thẩm định.</div>
+      </div>
+
+      <div class="section">Đối tượng ưu tiên · V<sub>i</sub></div>
+      <div class="vi-card">
+        <div class="vi-head">
+          <div>
+            <div class="metric-title">Vulnerability evidence</div>
+            <div class="metric-sub">Chọn các nhóm dễ tổn thương có mặt trong tình huống cứu hộ.</div>
+          </div>
+          <div class="badge" id="vBadge">Vᵢ demo: 0</div>
+        </div>
+
+        <div class="chips" id="vulnChips">
+          <button class="chip" type="button" data-v="elderly">👴 Người già</button>
+          <button class="chip" type="button" data-v="child">👶 Trẻ em</button>
+          <button class="chip" type="button" data-v="pregnant">🤰 Phụ nữ mang thai</button>
+          <button class="chip" type="button" data-v="disabled">♿ Người khuyết tật</button>
+        </div>
+        <div class="note">Trong demo, Vᵢ chỉ hiển thị số nhóm đã chọn. Khi triển khai nghiên cứu cần định nghĩa/validate cách ánh xạ Vᵢ theo đúng protocol.</div>
+      </div>
+
+      <div class="section">Ghi chú / mô tả chi tiết</div>
+      <textarea id="note" maxlength="300" placeholder="Ghi rõ: ở đâu, gần cột điện/mốc đường nào, mức độ ngập nước hay tình trạng khẩn cấp..."></textarea>
+      <div class="charcount"><span id="count">0</span>/300</div>
+
+      <div class="section">Ảnh hiện trường</div>
+      <div class="upload-row">
+        <label class="upload-btn">
+          📷 Chụp ảnh
+          <input id="camera" type="file" accept="image/*" capture="environment" hidden>
+        </label>
+        <label class="upload-btn">
+          🖼️ Chọn từ máy
+          <input id="gallery" type="file" accept="image/*" hidden>
+        </label>
+      </div>
+      <img id="preview" class="preview" alt="Ảnh hiện trường"/>
+
+      <div class="tips">
+        <h3>MẸO GỬI BÀI HIỆU QUẢ</h3>
+        <ol>
+          <li>Điền chính xác số lượng người cần hỗ trợ.</li>
+          <li>Đánh dấu tình trạng khẩn cấp và nhóm dễ tổn thương nếu có.</li>
+          <li>Chụp ảnh rõ toàn cảnh hiện trường.</li>
+          <li>Mô tả địa điểm mốc gần nhất nếu cần.</li>
+        </ol>
+      </div>
+
+      <pre class="payload" id="payload"></pre>
+    </div>
+  </main>
+
+<script>
+  const state = {
+    trapped: 0,
+    injured: 0,
+    vulnerable: new Set()
+  };
+
+  document.querySelectorAll('.stepper').forEach(stepper => {
+    const key = stepper.dataset.counter;
+    const valueEl = stepper.querySelector('span');
+    stepper.querySelectorAll('button').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const delta = btn.dataset.op === '+' ? 1 : -1;
+        state[key] = Math.max(0, state[key] + delta);
+        valueEl.textContent = state[key];
+        updateEvidence();
+      });
+    });
+  });
+
+  document.querySelectorAll('#vulnChips .chip').forEach(chip => {
+    chip.addEventListener('click', () => {
+      const k = chip.dataset.v;
+      if (state.vulnerable.has(k)) {
+        state.vulnerable.delete(k);
+        chip.classList.remove('active');
+      } else {
+        state.vulnerable.add(k);
+        chip.classList.add('active');
+      }
+      updateEvidence();
+    });
+  });
+
+  ['medical','cannotMove','isolated'].forEach(id => {
+    document.getElementById(id).addEventListener('change', updateEvidence);
+  });
+
+  function updateEvidence(){
+    // Demo-only heuristic for visualizing UI flow.
+    const injuredSignal = Math.min(state.injured, 3) / 3;
+    const medical = document.getElementById('medical').checked ? 1 : 0;
+    const cannotMove = document.getElementById('cannotMove').checked ? 1 : 0;
+    const isolated = document.getElementById('isolated').checked ? 1 : 0;
+
+    const eDemo = Math.min(1, 0.20*injuredSignal + 0.35*medical + 0.25*cannotMove + 0.20*isolated);
+    document.getElementById('eBadge').textContent = `Eᵢ demo: ${eDemo.toFixed(2)}`;
+    document.getElementById('vBadge').textContent = `Vᵢ demo: ${state.vulnerable.size}`;
+  }
+
+  const note = document.getElementById('note');
+  note.addEventListener('input', () => {
+    document.getElementById('count').textContent = note.value.length;
+  });
+
+  function bindPreview(inputId){
+    const input = document.getElementById(inputId);
+    input.addEventListener('change', () => {
+      const file = input.files?.[0];
+      if (!file) return;
+      const img = document.getElementById('preview');
+      img.src = URL.createObjectURL(file);
+      img.style.display = 'block';
+    });
+  }
+  bindPreview('camera');
+  bindPreview('gallery');
+
+  document.getElementById('sendBtn').addEventListener('click', () => {
+    const payload = {
+      location: { lat: 10.0405, lon: 105.7606 },
+      timestamp: new Date().toISOString(),
+      N_i_trapped_count: state.trapped,
+      injured_count: state.injured,
+      urgency_inputs: {
+        immediate_medical_help: document.getElementById('medical').checked,
+        cannot_self_move: document.getElementById('cannotMove').checked,
+        cannot_self_evacuate_or_isolated: document.getElementById('isolated').checked
+      },
+      vulnerability_groups: [...state.vulnerable],
+      note: note.value || null,
+      image_attached:
+        document.getElementById('camera').files.length > 0 ||
+        document.getElementById('gallery').files.length > 0
+    };
+
+    const box = document.getElementById('payload');
+    box.textContent = JSON.stringify(payload, null, 2);
+    box.style.display = 'block';
+    box.scrollIntoView({behavior:'smooth', block:'nearest'});
+  });
+
+  updateEvidence();
+</script>
+</body>
+</html>
